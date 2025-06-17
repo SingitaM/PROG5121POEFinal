@@ -12,20 +12,12 @@ import com.mycompany.chatapp.Message;
  */
 
 import org.json.JSONObject;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Assertions.*;
-        
+import org.junit.jupiter.api.BeforeEach;    
+
+
 public class MessageTest {
  
-
-    public MessageTest(){
-    }
-    @BeforeEach
-    public void setUp() {
-        // Since resetForTesting is unimplemented, we'll reset static state manually here
-        // For testing purposes, you can temporarily make sentMessages and storedMessages package-private or use reflection
-    }
-
+  
     @Test
     public void testMessageCreationAndID() {
         Message msg = new Message("+27821234567", "Test content");
@@ -108,7 +100,72 @@ public class MessageTest {
         feedback = Message.getRecipientValidationMessage("wrong");
         assertTrue(feedback.contains("incorrectly formatted"));
     }
+    // Add these new test methods
+@Test
+public void testDisplaySenderRecipient() {
+    Message.resetForTesting();
+    new Message("+27821234567", "Test 1").sentMessage();
+    new Message("+27827654321", "Test 2").sentMessage();
+    String result = Message.displaySenderRecipientOfSentMessages();
+    assertTrue(result.contains("+27821234567"));
+    assertTrue(result.contains("Test 1"));
+    assertTrue(result.contains("+27827654321"));
+    assertTrue(result.contains("Test 2"));
+}
 
+@Test
+public void testDisplayLongestMessage() {
+    Message.resetForTesting();
+    new Message("+27821234567", "Short").sendMessage();
+    String longMessage = "This is a much longer message";
+    new Message("+27827654321", longMessage).sendMessage();
+    
+    String result = Message.displayLongestSentMessage();
+    assertTrue(result.contains(longMessage));
+    assertTrue(result.contains(String.valueOf(longMessage.length()))); // Now checks actual length (24)
+}
+
+@Test
+public void testSearchByMessageID() {
+    Message.resetForTesting();
+    Message msg = new Message("+27821234567", "Test search");
+    msg.sendMessage();
+    String result = Message.searchByMessageID(msg.messageID);
+    assertTrue(result.contains("Test search"));
+    assertTrue(result.contains(msg.messageID));
+}
+
+@Test
+public void testSearchByRecipient() {
+    Message.resetForTesting();
+    new Message("+27821234567", "Message 1").sendMessage();
+    new Message("+27821234567", "Message 2").storeMessage();
+    String result = Message.searchByRecipient("+27821234567");
+    assertTrue(result.contains("Message 1"));
+    assertTrue(result.contains("Message 2"));
+}
+
+@Test
+public void testDeleteByHash() {
+    Message.resetForTesting();
+    Message msg = new Message("+27821234567", "To delete");
+    msg.sendMessage();
+    assertEquals(1, Message.returnTotalMessages());
+    String hash = msg.messageHash;
+    String result = Message.deleteByMessageHash(hash);
+    assertTrue(result.contains("deleted successfully"));
+    assertEquals(0, Message.returnTotalMessages());
+    assertTrue(Message.displaySenderRecipientOfSentMessages().contains("No sent messages"));
+}
+
+@Test
+public void testDisplayFullReport() {
+    Message.resetForTesting();
+    new Message("+27821234567", "Report test").sendMessage();
+    String result = Message.displayFullReport();
+    assertTrue(result.contains("=== Message Report ==="));
+    assertTrue(result.contains("Report test"));
+}
 
 
     }

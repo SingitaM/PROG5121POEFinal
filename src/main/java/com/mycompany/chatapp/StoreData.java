@@ -9,8 +9,7 @@ package com.mycompany.chatapp;
  * @author mushw
  */
 import org.json.JSONObject;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import javax.swing.JOptionPane;
 
 public class StoreData {
@@ -23,17 +22,13 @@ public class StoreData {
         userJson.put("firstName", firstName);
         userJson.put("surname", surname);
         
-        try (FileWriter file = FileWriter("user_data.json")){
+        try (FileWriter file = new FileWriter("user_data.json")){
             file.write(userJson.toString(4));
             JOptionPane.showMessageDialog(null,"User registration save in user_data.json");
         } catch (IOException e){
-            JOptionPane.showMessageDialog(null,"An error occured");
+            JOptionPane.showMessageDialog(null,"An error occured while saving data: " + e.getMessage());
         
       }
         
-    }
-
-    private static FileWriter FileWriter(String user_datajson) {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
 }

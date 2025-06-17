@@ -7,7 +7,7 @@
 package com.mycompany.chatapp;
 
 import static com.mycompany.chatapp.Verification.*;
-import javax.swing.JOptionPane;
+import javax.swing.*;
 
 public class ChatApp {
 
@@ -15,11 +15,14 @@ public class ChatApp {
     private static String storedSurname;
     private static String storedUserName;
     private static String storedPassword;
-    private static boolean isLoggedIn = false;
+    //private static boolean isLoggedIn = false;
 
     public static void main(String[] args) {
+        //Regestration
         // Welcome Message
-        JOptionPane.showMessageDialog(null, "Welcome to QuickChat.");
+        JOptionPane.showMessageDialog(null, """
+                                            Welcome to QuickChat.
+                                            Click Ok to start the registration process.""");
 
         // First Name Input
         String firstName = JOptionPane.showInputDialog("Please enter your first name:");
@@ -62,7 +65,7 @@ public class ChatApp {
         storedPassword = password;
 
         // Cell Number Input
-        String cellNumber = JOptionPane.showInputDialog("Please enter your cellphone number:");
+        String cellNumber = JOptionPane.showInputDialog("Please enter your cellphone number (must start with +27 and contain 12 characters:");
         if (cellNumber == null) return;
         if (!checkCellPhoneNumber(cellNumber)) {
             JOptionPane.showMessageDialog(null, "Invalid format. Use international format (+27...) or local 10-digit number.");
@@ -70,25 +73,34 @@ public class ChatApp {
         }
         JOptionPane.showMessageDialog(null, "Cell phone number successfully added.");
 
+        
         JOptionPane.showMessageDialog(null, "You have registered successfully.");
         JOptionPane.showMessageDialog(null, "Click OK to proceed to the login page.");
 
         // Login
         //String password;
+        username = JOptionPane.showInputDialog("Please enter yourr username: ");
+        if (username == null) return;
+        if (!checkUserName(username)) {
+            JOptionPane.showMessageDialog(null, "incorrect username entered");
+            return;
+        }
+        while (true) {
         password = JOptionPane.showInputDialog("Please enter your password:");
         if (password == null) return;
 
         if (!checkPassword(password)) {
-         JOptionPane.showMessageDialog(null, 
-        "Password is not correctly formatted.\n" +
-        "It must contain at least 8 characters, a capital letter, a number, and a special character.");
-            return;
-    }
-
+         JOptionPane.showMessageDialog(null, """
+                                             Your password is incorrect.
+                                             Please re-enter password.""");
+        } else {
+        break;
+            }
+        }
         storedPassword = password;
         
         JOptionPane.showMessageDialog(null, "Password successfully captured.");
-runApplication();
+        runApplication();
             
     }
 
@@ -96,35 +108,55 @@ runApplication();
 //Messaging application
     private static void runApplication() {
         while (true) {
-            String[] options = {"Send Messages", "Show sent messages", "Show stored messages", "Quit"};
-            int choice = JOptionPane.showOptionDialog(null,
-                    "Select an option:",
-                    "QuickChat Menu",
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.INFORMATION_MESSAGE,
-                    null,
-                    options,
-                    options[0]);
+            String[] options = {"Send Messages", "Show sent messages",
+                "Show stored messages", "Display sender/recipient", 
+                "Find longest message", "Search message by recipient",
+                "Find message by ID", "Find message by hash", 
+                "Display full report", "Quit",};
+            
+                JList<String> optionList = new JList<>(options);
+                optionList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+                optionList.setVisibleRowCount(options.length);
+                JScrollPane scrollPane = new JScrollPane(optionList);
+
+                int result = JOptionPane.showConfirmDialog(null, scrollPane, 
+                "QuickChat Menu", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+                int choice = optionList.getSelectedIndex();
+
 
             switch (choice) {
-                case 0:
-                    sendMessages();
+                case 0: sendMessages(); break;
+                case 1: JOptionPane.showMessageDialog(null, Message.printMessageIds());
                     break;
-                case 1:
-                    JOptionPane.showMessageDialog(null, Message.printMessageIds());
+                case 2: JOptionPane.showMessageDialog(null, Message.showStoredMessages());
                     break;
-                case 2:
-                    JOptionPane.showMessageDialog(null, Message.showStoredMessages());
+                case 3: JOptionPane.showMessageDialog(null, Message.displaySenderRecipientOfSentMessages());
+                    break; 
+                case 4: JOptionPane.showMessageDialog(null, Message.displayLongestSentMessage());
                     break;
-                case 3:
-                    JOptionPane.showMessageDialog(null, "Total messages sent: " + Message.returnTotalMessages() + "\nGoodbye!");
+                case 5: 
+                    String id = JOptionPane.showInputDialog("Enter message ID");
+                    if (id != null) JOptionPane.showMessageDialog(null, Message.searchByMessageID(id));
+                    break;
+                case 6:
+                    String recipient = JOptionPane.showInputDialog("Enter recipient number:");
+                    if (recipient != null) JOptionPane.showMessageDialog(null, Message.searchByRecipient(recipient));
+                    break;
+                case 7:
+                    String hash = JOptionPane.showInputDialog("Enter message hash");
+                    if (hash != null) JOptionPane.showMessageDialog(null, Message.deleteByMessageHash(hash));
+                    break;
+                case 8: JOptionPane.showMessageDialog(null, Message.displayFullReport());
+                    break;
+                case 9: JOptionPane.showMessageDialog(null, "Total messages sent: "
+                        + Message.returnTotalMessages() + "\nGoodbye");
                     return;
-                default:
-                    break;
+                default: break;
             }
         }
     }
-
+    
     private static void sendMessages() {
         String numMessagesStr = JOptionPane.showInputDialog("How many messages do you want to send?");
         if (numMessagesStr == null) return;
@@ -150,14 +182,18 @@ runApplication();
 
         String recipient;
         while (true) {
-            recipient = JOptionPane.showInputDialog("Enter recipient number (+CC for international):");
+            recipient = JOptionPane.showInputDialog("Enter recipient number (must start with +27 and be 12 digits):");
             if (recipient == null) return false;
-
+                
             String validationMsg = Message.getRecipientValidationMessage(recipient);
-            if (validationMsg.startsWith("Cell phone number successfully")) {
+            if (validationMsg.contains("successfully captured")) {
                 break;
             }
-            JOptionPane.showMessageDialog(null, validationMsg);
+            int option = JOptionPane.showConfirmDialog(null, "Invalid number format. " + validationMsg + "\nTry again?", 
+                    "Error", JOptionPane.YES_NO_OPTION);
+            
+            if (option != JOptionPane.YES_OPTION);
+           
         }
 
         String content;
@@ -169,7 +205,12 @@ runApplication();
             if (validationMsg.equals("Message ready to send.")) {
                 break;
             }
-            JOptionPane.showMessageDialog(null, validationMsg);
+            
+            int option = JOptionPane.showConfirmDialog(null, validationMsg + "\nTry again", "Error", JOptionPane.YES_NO_OPTION);
+            if (option != JOptionPane.YES_OPTION) {
+                return false;
+            }
+           
         }
 
         Message message = new Message(recipient, content);
@@ -213,12 +254,12 @@ runApplication();
                 JOptionPane.showMessageDialog(null, msg.sentMessage());
                 return;
             case 1:
-                continue; // Loop again to allow editing
+                continue; // Loop to allow editing
             case 2:
             default:
                 JOptionPane.showMessageDialog(null, "Message canceled.");
                 return;
         }
     }
-}
+    }
 }

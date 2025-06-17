@@ -10,8 +10,6 @@ package com.mycompany.chatapp;
  */
 //import static com.mycompany.chatapp.ChatApp.input;
 import javax.swing.JOptionPane;
-import java.util.regex.*;
-import javax.swing.JPasswordField;
 public class Verification {
     
     //private static String registeredUsername;
