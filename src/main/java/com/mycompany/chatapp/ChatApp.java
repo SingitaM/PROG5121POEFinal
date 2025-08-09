@@ -136,12 +136,12 @@ public class ChatApp {
                 case 4: JOptionPane.showMessageDialog(null, Message.displayLongestSentMessage());
                     break;
                 case 5: 
-                    String id = JOptionPane.showInputDialog("Enter message ID");
-                    if (id != null) JOptionPane.showMessageDialog(null, Message.searchByMessageID(id));
-                    break;
-                case 6:
                     String recipient = JOptionPane.showInputDialog("Enter recipient number:");
                     if (recipient != null) JOptionPane.showMessageDialog(null, Message.searchByRecipient(recipient));
+                    break;
+                case 6:
+                    String id = JOptionPane.showInputDialog("Enter message ID");
+                    if (id != null) JOptionPane.showMessageDialog(null, Message.searchByMessageID(id));
                     break;
                 case 7:
                     String hash = JOptionPane.showInputDialog("Enter message hash");
@@ -192,7 +192,9 @@ public class ChatApp {
             int option = JOptionPane.showConfirmDialog(null, "Invalid number format. " + validationMsg + "\nTry again?", 
                     "Error", JOptionPane.YES_NO_OPTION);
             
-            if (option != JOptionPane.YES_OPTION);
+            if (option != JOptionPane.YES_OPTION) {
+                return false;
+            }
            
         }
 

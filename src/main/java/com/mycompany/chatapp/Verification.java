@@ -65,7 +65,7 @@ public class Verification {
         if (logUsername == null) return false;
         logPassword = JOptionPane.showInputDialog("Enter password");
         if (logPassword == null) return false;
-        return regPassword.equals(logUsername) && regUsername.equals(logPassword);
+        return regUsername.equals(logUsername) && regPassword.equals(logPassword);
         
         
     }
